@@ -337,7 +337,7 @@ def assign_stable_ids(candidates, previous_findings=(), deleted_ids=()):
         members.add(key)
         counts.update(members)
         keyed.append({**candidate, 'stable_id':'C-' + key.rsplit(':', 1)[1][:12], 'candidate_key':key,
-                      'member_candidate_keys':sorted(members)})
+                      'member_candidate_keys':sorted(members), 'representative_key':key})
     for item in keyed:
         shared = [k for k in item['member_candidate_keys'] if k in prior_counts]
         matches = [k for k in shared if k in reviewed and counts[k] == 1]
@@ -363,6 +363,8 @@ def snapshot_findings(candidates):
             "source": "model",
             "nodule_id": row["stable_id"],
             "candidate_key": row["candidate_key"],
+            "member_candidate_keys": sorted(set(row.get("member_candidate_keys") or [])),
+            "representative_key": row.get("representative_key"),
             "ambiguous_match": bool(row.get("ambiguous_match")),
             "slice_idx": row.get("slice_index"),
             "world_xyz_mm": row.get("world_xyz_mm"),

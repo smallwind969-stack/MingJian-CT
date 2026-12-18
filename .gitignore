@@ -17,6 +17,7 @@
 !/docs/
 !/docs/*.md
 !/docs/geometry.png
+!/docs/recheck.png
 __pycache__/
 .venv/
 .env*
