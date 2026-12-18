@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>明鉴智析 · 跨切片复核</title>
+<style>
+:root{color-scheme:dark;--base:#091525;--panel:#102137;--line:#29415b;--muted:#9db4ca;--ink:#edf7ff;--a:#6ae0de;--b:#ffb970;--blue:#8fc5ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:none;border-radius:6px;cursor:pointer}
+button:hover:enabled{background:#1a3550;border-color:#6892ba}
+button:focus-visible{outline:2px solid white;outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+main,header{width:min(1190px,95vw);margin:auto}
+header,.brand,.bar,.datum,.tools,.axis{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{height:74px}
+.brand{gap:14px}
+.brand strong{font-size:20px;letter-spacing:1px}
+.brand h1{font-size:16px;font-weight:500;margin:0;padding-left:16px;border-left:1px solid var(--line);color:#bdd1e6}
+.tools{font-size:13px;color:var(--muted)}
+.tools button{padding:5px 14px;color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:16px;align-items:start}
+.viewer,aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.bar{padding:12px 17px;border-bottom:1px solid var(--line);font-size:14px}
+.bar b{font-size:16px}
+.mono,output,.axis,.track strong,.thumb span,dd{font-family:Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}
+.bar output{font-size:16px;color:#cbe3ff;margin-left:8px}
+#frame{width:100%;display:block;touch-action:pan-y;cursor:crosshair;background:#081727}
+#frame text,#chart text{font-family:Consolas,monospace;user-select:none}
+.strip{display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr)) 30px;align-items:center;gap:7px;padding:15px 14px;border-top:1px solid var(--line)}
+.thumb{min-width:0;padding:0;overflow:hidden;background:#0a192a}
+.thumb svg{display:block;width:100%}
+.thumb span{display:block;font-size:13px;color:var(--muted)}
+.thumb[aria-current=true]{background:#203d5b;border-color:#8fc5ff;box-shadow:0 0 0 1px var(--blue)}
+.thumb[aria-current=true] span{color:white}
+.arrow{font-size:22px;padding:6px 0}
+.hint{color:var(--muted);font-size:13px;margin:0 18px 15px}
+aside{padding:18px 20px}
+h2{font-size:16px;margin:0;font-weight:600}
+.track{display:flex;width:100%;align-items:center;gap:12px;padding:10px 12px;margin-top:10px;text-align:left}
+.track[aria-pressed=true]{border-color:var(--mark);background:#183348}
+.track strong{color:var(--mark);font-size:21px}
+.track span{flex:1;font-size:14px}
+.track output{font-size:17px}
+small{font-size:13px;color:var(--muted)}
+#chart{display:block;width:100%;margin:14px 0 4px;cursor:pointer}
+.group{border-top:1px solid var(--line);margin:17px 0 0;padding-top:16px}
+dl{margin:10px 0;font-size:14px}
+.datum{padding:4px 0}
+dt{color:var(--muted)}
+dd{margin:0}
+#correct{width:100%;padding:10px;font-weight:600;color:#05172a;background:#acd4ff;border:1px solid #acd4ff}
+#correct:hover{background:#d2eaff}
+#note{font-size:13px;line-height:1.65;margin:11px 0 0;color:#b7c9da}
+footer{color:var(--muted);max-width:min(1190px,95vw);margin:16px auto 20px;font-size:13px}
+@media(max-width:970px){main{grid-template-columns:1fr}.strip{padding:12px 8px;gap:5px}aside{display:grid;gap:22px;grid-template-columns:1fr 1fr}.group{border:0;margin:0;padding:0}#chart{max-height:150px}}
+@media(max-width:590px){header{height:65px}.brand{gap:7px}.brand strong{font-size:16px}.brand h1{padding-left:8px;font-size:14px}.brand svg{width:24px}.tools span{display:none}main{gap:10px}.bar{padding:8px 12px}.bar small{font-size:11px}.bar b,.bar output{font-size:14px}.strip{grid-template-columns:21px repeat(7,minmax(0,1fr)) 21px;gap:4px}.arrow{font-size:17px;padding:3px 0}.thumb span{font-size:11px}.hint{font-size:12px;margin:0 12px 11px}aside{display:block;padding:13px 16px}.group{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}#chart{max-height:116px}footer{padding:0 6px}}
+</style>
+<script defer src="geometry.js"></script>
+<script defer src="review.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="35" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke-width="2">
+      <path d="M2 22 18 31 34 22M2 16 18 25 34 16" stroke="#6094de"/>
+      <path d="M2 10 18 2 34 10 18 19Z" fill="#153858" stroke="#6ae0de"/>
+      <circle cx="18" cy="10.5" r="3" fill="#6ae0de"/>
+    </svg>
+    <strong>明鉴智析</strong><h1>跨切片复核</h1>
+  </div>
+  <div class="tools"><span>离线演示 · 合成网格</span><button id="reset">重置</button></div>
+</header>
+<main>
+  <section class="viewer" aria-label="模拟切片浏览">
+    <div class="bar"><div><b>当前切片</b><output id="slice"></output></div><small>合成网格 · 层间距 1.0 mm</small></div>
+    <svg id="frame" viewBox="0 0 600 352" role="img" aria-label="虚构网格中的两个候选框"></svg>
+    <div class="strip" id="strip" role="group" aria-label="切换切片"></div>
+    <p class="hint">点击框选中候选，使用缩略图或键盘 ← → 逐层查看。</p>
+  </section>
+  <aside>
+    <section>
+      <div class="axis"><h2>候选轨迹</h2><small>当前层置信度</small></div>
+      <button class="track" id="pickA" style="--mark:var(--a)"><strong>A</strong><span></span><output></output></button>
+      <button class="track" id="pickB" style="--mark:var(--b)"><strong>B</strong><span></span><output></output></button>
+      <svg id="chart" viewBox="0 0 294 116" role="img" aria-label="模拟置信度在第 3 与 4 层之间交叉"></svg>
+      <small>第 4 层起，B 的分数超过 A。按空间位置匹配，两个候选各自延续原轨迹。</small>
+    </section>
+    <section class="group">
+      <h2 id="selected"></h2>
+      <dl>
+        <div class="datum"><dt>显示来源</dt><dd id="source"></dd></div>
+        <div class="datum"><dt>中心坐标 / mm</dt><dd id="center"></dd></div>
+        <div class="datum"><dt>框宽 × 高 / mm</dt><dd id="size"></dd></div>
+      </dl>
+      <button id="correct"></button>
+      <p id="note" aria-live="polite"></p>
+    </section>
+  </aside>
+</main>
+<footer>全部图形和分数由程序构造，仅演示标注复核逻辑。无患者资料、医学影像或诊断结论。刷新页面即清除修改。</footer>
+</body>
+</html>

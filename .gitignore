@@ -1,0 +1,25 @@
+# Public sources only. Explicitly review any changes to these paths.
+*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/requirements-dev.txt
+!/tests/
+!/tests/test_*.py
+!/mingjian/
+!/mingjian/*.py
+!/experiments/
+!/experiments/*.py
+!/demo/
+!/demo/index.html
+!/demo/review.js
+!/demo/geometry.js
+!/docs/
+!/docs/*.md
+!/docs/geometry.png
+__pycache__/
+.venv/
+.env*
+*.local.*
+*secrets*
+*credentials*
